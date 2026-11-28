@@ -2,7 +2,7 @@
 
 > **Status:** Canonical RQ0 setelah regenerasi resmi 2026-11-29. Angka 2026-11-25 diarsipkan di `archive_2026-11-25/` karena tidak reproducible dari snapshot kode/data/env yang tersedia.
 >
-> **Kode:** `sprint1-final` (`a2a8319`), `scripts/run_rq0.py` · **Dataset:** `dataset_v1` (`content_hash.panel = fceeecbf…`, `split_hash = 411aec1a…`) · **Protokol:** `protocol-v1`
+> **Kode:** `sprint1-final` (`ac136a2`), `scripts/run_rq0.py` · **Dataset:** `dataset_v1` (`content_hash.panel = fceeecbf…`, `split_hash = 411aec1a…`) · **Protokol:** `protocol-v1`
 > **Environment:** Python 3.12.16, LightGBM 4.7.0, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, pyarrow 26.0.1
 > **Run:** 51 run (6 naive + 45 LightGBM) · **Seed:** 0–4 · **Horizon:** 5/10/20 · **Horizon utama:** 10
 

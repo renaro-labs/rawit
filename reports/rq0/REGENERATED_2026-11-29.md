@@ -31,7 +31,7 @@ Karena DoD MLE-H7-01 membutuhkan angka yang reproducible, RQ0 **diregenerasi res
 
 ## Integritas
 
-- `reports/rq0/rq0_results.csv`, `rq0_dm.csv`, `rq0_feature_importance.csv` = output run canonical (51 run, 867/345/93 baris).
+- `reports/rq0/rq0_results.csv`, `rq0_dm.csv`, `rq0_feature_importance.csv` = output run canonical (51 run, 867/345/45 baris; 45 fitur varian c).
 - Arsip: `reports/rq0/archive_2026-11-25/` (4 file).
 - Environment: `requirements.lock.txt` portabel (18 paket; `pip check` bersih di venv Python 3.12.16).
 - Kode: tag `sprint1-final` (commit final setelah regenerasi).

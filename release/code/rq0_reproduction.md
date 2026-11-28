@@ -7,7 +7,7 @@
 - **Kode**: tag `sprint1-final` (commit final setelah regenerasi) / `scripts/run_rq0.py`
 - **Dataset**: `dataset_v1` (`content_hash.panel=fceeecbf…`, `split_hash=411aec1a…`)
 - **Environment**: Python **3.12.16**, LightGBM **4.7.0**, numpy **2.5.5**, pandas **3.1.1**, scipy **1.18.1**, scikit-learn **1.9.1**, pyarrow **26.0.1**
-- **Output canonical**: 51 run, 867 baris `rq0_results.csv`, 345 baris `rq0_dm.csv`, 93 baris `rq0_feature_importance.csv`
+- **Output canonical**: 51 run, 867 baris `rq0_results.csv`, 345 baris `rq0_dm.csv`, 45 baris `rq0_feature_importance.csv` (45 fitur varian c)
 - **Verifikasi**: hasil clean clone = canonical. Gate 1 tetap GO melalui kriteria 5b; 5a berubah menjadi tidak lulus (lihat `reports/rq0/REGENERATED_2026-11-29.md`).
 
 ## Cara reproduksi
