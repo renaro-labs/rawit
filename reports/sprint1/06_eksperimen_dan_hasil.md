@@ -160,7 +160,7 @@ Sumber: `reports/robustness/robustness_summary.md`; evaluasi validasi/test O3, b
 
 ## 6.7 Ringkasan per RQ
 
-- **RQ0 (H3)**: sinyal iklim asal lulus Gate 1 pada `el_nino` dan `dry`, tetapi tidak universal (`la_nina` melemah). Bukan hasil holdout.
+- **RQ0 (H3)**: Gate 1 tetap GO melalui kriteria 5b (DM p<0,05 pada ≥1 rezim). Canonical regenerasi 2026-11-29: `c vs b` h=10 `all` p=0,0051, `dry` p=0,0046, `el_nino` p=0,0271, `normal` p=0,0182. Kriteria 5a tidak lulus pada canonical (+1,71%; c<b 1/3 origin). Angka 2026-11-25 diarsipkan/non-reproducible (`reports/rq0/REGENERATED_2026-11-29.md`). Bukan hasil holdout.
 - **RQ1 (holdout)**: `module1` terbaik secara titik estimasi (MAE 7.452,6 vs `lgbm_c` 8.800,5), tetapi DM tidak signifikan (median p 0,074; 0/5 seed < 0,05). Dukungan arah, bukan superiority statistik.
 - **RQ2**: worst-regime dan degradasi `dry` Module 1 lebih rendah dari `lgbm_c`; `extreme_wet` hanya 13 observasi; tidak ada holdout El Niño resmi. Stabilitas seed Module 1 lebih rendah dari `lgbm_c` (sd 211 vs 72).
 - **RQ3**: robustness Module 1 lebih baik dari GWN pada perturbasi prior dan joint shift di validasi; holdout tidak menguji perturbasi graf. Tidak ada klaim invariansi penuh.

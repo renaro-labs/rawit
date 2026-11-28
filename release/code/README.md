@@ -17,7 +17,7 @@ Paket ini adalah **snapshot kode, konfigurasi, manifest, dan instruksi reproduks
 | `configs/` | 22 YAML: `global.yaml`, `data/v1.yaml`, model dasar, dan `models/gate2/*.yaml` |
 | `frozen/manifest.yaml` | 10 model × 5 seed = 50 checkpoint + SHA-256; model eksklusi |
 | `CHECKPOINTS.csv` | Daftar 50 checkpoint: model, seed, path, SHA-256, config |
-| `rq0_reproduction.md` | Bukti clean-clone RQ0 + uji environment lock + gap angka LightGBM |
+| `rq0_reproduction.md` | Bukti clean-clone RQ0 canonical + environment lock |
 | `rq0_pinned.md` | Snapshot lama `rq0-2026-11-25` (`98d0ee1`) dan hasil uji pin |
 | `requirements.lock.txt`, `environment.lock.yml` | Lockfile Python/conda (termasuk torch, LightGBM, geopandas) |
 | `reproduce_sprint1.ps1` | Orkestrator Windows (juga di `scripts/`) |
@@ -61,7 +61,7 @@ Dataset beku dapat diverifikasi dengan `data/processed/dataset_v1/VERSION` dan `
 
 ## Reproduksi cepat (RQ0)
 
-Ini adalah DoD utama MLE-H7-01: orang lain (MDE) dapat menjalankan RQ0 dari clone bersih. **Catatan penting:** angka LightGBM pada clean clone `sprint1-final` berbeda dari `reports/rq0` committed 2026-11-25 (naive identik). Environment lock persis dan pin kode lama `98d0ee1` sudah diuji; keduanya tetap tidak mereproduksi angka historis. Lihat `rq0_reproduction.md`/`rq0_pinned.md`; DoD numerik masih GAP dan memerlukan keputusan RL/MLE (regenerasi resmi atau deklarasi historis non-reproducible).
+Ini adalah DoD utama MLE-H7-01: orang lain (MDE) dapat menjalankan RQ0 dari clone bersih dan mendapat angka **canonical** yang sama. `reports/rq0` sudah diregenerasi resmi 2026-11-29 dan diverifikasi dengan environment lock; angka 2026-11-25 diarsipkan karena tidak reproducible (lihat `rq0_reproduction.md`/`rq0_pinned.md`).
 
 ```powershell
 git clone --branch sprint1-final https://github.com/renaro-labs/rawit.git
@@ -100,13 +100,13 @@ Perkiraan runtime pada laptop RTX 2050: RQ0 ~10–20 menit; Gate 2 150 run ~8–
 ## Hasil yang harus cocok
 
 - `reports/h5/gate2_validation_summary.csv`: `lgbm_c` val 3-origin h10 = **5.481,20**; `lgbm_a` 5.543,16; `latent_regime` 5.947,77.
-- `reports/rq0/rq0_summary.md`: RQ0 `c vs b` pada `el_nino` h10 $t=+3,7687$, $p=0,000117$; `dry` O1 $p=0,0104$. Angka ini adalah snapshot 2026-11-25; clean clone current menghasilkan arah yang sama tetapi angka berbeda (GAP; lihat `rq0_reproduction.md`).
+- `reports/rq0/rq0_summary.md`: canonical 2026-11-29 — `c vs b` h10 `all` p=0,0051; `dry` p=0,0046; `el_nino` p=0,0271; `normal` p=0,0182. Gate 1 GO via 5b; 5a tidak lulus (+1,71%; c<b 1/3 origin). Snapshot 2026-11-25 ada di `reports/rq0/archive_2026-11-25/` dan tidak reproducible.
 - `reports/ablation/ablation_summary.md`: `full` h10 8.168,40; `no_lag` +4,81%; `no_gate` +6,71%.
 - `reports/synth/recovery_summary.md`: Module 1 default MAE lag 0,526; Δ lag 0,813; kontrol |Δ lag| 0,026.
 - `reports/robustness/robustness_summary.md`: Module 1 rewire p50 +83,01; GWN drop p50 +196,17.
 - `reports/holdout/table_main.md`: holdout h10 Module 1 7.452,6; `lgbm_c` 8.800,5; DM median p 0,0744 (tidak signifikan).
 
-Perbedaan akibat seed/GPU kecil diperbolehkan; `content_hash` dataset dan split hash harus identik. **Untuk RQ0, angka LightGBM belum identik** antara snapshot committed dan clean clone current; jangan mengklaim kesamaan numerik sebelum regenerasi resmi.
+Perbedaan akibat seed/GPU kecil diperbolehkan; `content_hash` dataset dan split hash harus identik. **RQ0 canonical 2026-11-29 sudah identik** dengan clean clone `sprint1-final` + lock; angka historis 2026-11-25 sengaja tidak dipakai untuk klaim reproduksi.
 
 ## Checkpoint
 
