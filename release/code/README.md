@@ -17,7 +17,8 @@ Paket ini adalah **snapshot kode, konfigurasi, manifest, dan instruksi reproduks
 | `configs/` | 22 YAML: `global.yaml`, `data/v1.yaml`, model dasar, dan `models/gate2/*.yaml` |
 | `frozen/manifest.yaml` | 10 model × 5 seed = 50 checkpoint + SHA-256; model eksklusi |
 | `CHECKPOINTS.csv` | Daftar 50 checkpoint: model, seed, path, SHA-256, config |
-| `rq0_reproduction.md` | Bukti clean-clone RQ0 + gap angka LightGBM |
+| `rq0_reproduction.md` | Bukti clean-clone RQ0 + uji environment lock + gap angka LightGBM |
+| `rq0_pinned.md` | Snapshot lama `rq0-2026-11-25` (`98d0ee1`) dan hasil uji pin |
 | `requirements.lock.txt`, `environment.lock.yml` | Lockfile Python/conda (termasuk torch, LightGBM, geopandas) |
 | `reproduce_sprint1.ps1` | Orkestrator Windows (juga di `scripts/`) |
 | `reproduce_sprint1.sh` | Orkestrator Linux/macOS (juga di `scripts/`) |
@@ -32,15 +33,15 @@ conda env create -f environment.lock.yml
 conda activate rawit-mle
 ```
 
-**pip:**
+**pip (jalur RQ0/CPU, lock portabel):**
 
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.lock.txt
+python -m pip install -r requirements.lock.txt
 ```
 
-Python 3.12.16; GPU CUDA opsional (torch 2.14.1+cu126). Tanpa GPU, training neural jauh lebih lambat; inference tetap bisa CPU.
+`requirements.lock.txt` adalah lock UTF-8 portabel (18 paket, tanpa path build lokal) dan sudah diuji di venv bersih **Python 3.12.16** (`pip check` bersih; numpy 2.5.5, pandas 3.1.1, LightGBM 4.7.0). Isinya cukup untuk RQ0 (LightGBM/tabular). Untuk jalur penuh (torch/geopandas/rasterio), gunakan conda `environment.lock.yml` — pip lock tidak memuat paket geospasial/GPU. GPU CUDA opsional (torch 2.14.1+cu126); tanpa GPU training neural jauh lebih lambat, inference tetap bisa CPU.
 
 ## Prasyarat data
 
@@ -60,7 +61,7 @@ Dataset beku dapat diverifikasi dengan `data/processed/dataset_v1/VERSION` dan `
 
 ## Reproduksi cepat (RQ0)
 
-Ini adalah DoD utama MLE-H7-01: orang lain (MDE) dapat menjalankan RQ0 dari clone bersih. **Catatan penting:** angka LightGBM pada clean clone 2026-11-28 berbeda dari `reports/rq0` committed 2026-11-25 (naive identik; LightGBM bergeser). Lihat `rq0_reproduction.md`; DoD numerik masih GAP sampai RL/MLE meregenerasi RQ0 atau mem-pin environment lama.
+Ini adalah DoD utama MLE-H7-01: orang lain (MDE) dapat menjalankan RQ0 dari clone bersih. **Catatan penting:** angka LightGBM pada clean clone `sprint1-final` berbeda dari `reports/rq0` committed 2026-11-25 (naive identik). Environment lock persis dan pin kode lama `98d0ee1` sudah diuji; keduanya tetap tidak mereproduksi angka historis. Lihat `rq0_reproduction.md`/`rq0_pinned.md`; DoD numerik masih GAP dan memerlukan keputusan RL/MLE (regenerasi resmi atau deklarasi historis non-reproducible).
 
 ```powershell
 git clone --branch sprint1-final https://github.com/renaro-labs/rawit.git
