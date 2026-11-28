@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+while { [ ! -d "$ROOT/src/renaro" ] || [ ! -f "$ROOT/scripts/run_rq0.py" ]; } && [ "$ROOT" != "/" ]; do
+  ROOT="$(dirname "$ROOT")"
+done
 cd "$ROOT"
 export PYTHONPATH="$ROOT/src"
 

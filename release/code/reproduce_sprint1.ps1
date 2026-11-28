@@ -11,7 +11,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$Root = $PSScriptRoot
+while (-not ((Test-Path (Join-Path $Root "src/renaro")) -and (Test-Path (Join-Path $Root "scripts/run_rq0.py"))) -and $Root -ne (Split-Path $Root -Parent)) {
+    $Root = Split-Path $Root -Parent
+}
+$Root = (Resolve-Path $Root).Path
 Set-Location $Root
 $env:PYTHONPATH = (Join-Path $Root "src")
 
