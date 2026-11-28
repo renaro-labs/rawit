@@ -1,2 +1,6 @@
 data/processed/** -text
 *.sh text eol=lf
+reports/holdout/** -text
+release/climate/** -text
+release/code/** -text
+SHA256SUMS text eol=lf
