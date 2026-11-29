@@ -485,7 +485,7 @@ def build_pdf(md_path: Path = MD_PATH, pdf_path: Path = PDF_PATH) -> None:
         canvas.drawString(
             margin_lr,
             9.5 * mm,
-            "RENARO Lab — Laporan Final Sprint 1 (RL-H7-01 · v1.0 · 29 Nov 2026)",
+            "RENARO Lab — Laporan Final Sprint 1 (RL-H7-01 · v1.1 · 29 Nov 2026)",
         )
         canvas.drawRightString(A4[0] - margin_lr, 9.5 * mm, f"Halaman {doc.page}")
         canvas.restoreState()

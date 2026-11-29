@@ -3,18 +3,18 @@
 % -----------------------------------------------------------------------------
 %  Role    : RL — Research Lead (Muhammad Alim Mustofa, @alim)
 %  Sprint  : H7 | SEKUENSIAL
-%  Ticket  : RL-H7-01                          Status: FINAL v1.0 (29 Nov 2026)
+%  Ticket  : RL-H7-01                          Status: FINAL v1.1 (29 Nov 2026)
 %  Target  : reports/sprint1/sprint1_report.tex (sinkron dengan sprint1_report.md)
 %  Input   : 01_pendahuluan, 02_related_work, 03_metode (RL),
-%            docs/data_card.md (MDE), 05_iklim_dan_regime (CGS),
+%            04_data + docs/data_card.md + numbers_check.md + release/data/ (MDE),
+%            05_iklim_dan_regime (CGS),
 %            06_eksperimen_dan_hasil + reports/holdout/ (MLE & CGS)
 %  Output  : Laporan Sprint 1 lengkap + lampiran run_id + batas klaim mutakhir
 %  Handoff : ALL-H7-01 (Gate 3)
 %  DoD     : [x] setiap angka punya rujukan run_id (lampiran A)
 %            [x] hasil negatif ditulis eksplisit (§7.7)
 %            [x] batas klaim diperbarui berdasarkan hasil holdout (§8)
-%            [ ] tanda tangan formal MDE-H6-01 (cross-check otomatis 10/10 PASS;
-%                sign-off MDE dicatat transparan di Lampiran B)
+%            [x] MDE sudah QA semua angka (MDE-H6-01: 8.858 cek, 0 mismatch)
 % =============================================================================
 \documentclass[11pt,a4paper]{article}
 \input{00_preamble}
@@ -24,7 +24,7 @@
 Food Price Forecasting Under Extreme Weather and Climate Regime Shifts}
 \author{RENARO Lab, Indonesia \\
 \small Muhammad Alim Mustofa (RL) $\cdot$ Dio Ramadhany (MDE) $\cdot$ Agus Prasetya (MLE) $\cdot$ Muhammad Fariq Faqih (CGS)}
-\date{29 November 2026 \quad | \quad \textcolor{blue!70!black}{FINAL v1.0 — INPUT GATE 3}}
+\date{29 November 2026 \quad | \quad \textcolor{blue!70!black}{FINAL v1.1 — INPUT GATE 3}}
 
 \begin{document}
 \maketitle
@@ -34,12 +34,13 @@ Food Price Forecasting Under Extreme Weather and Climate Regime Shifts}
 \small
 \begin{tabular}{@{}L{3.8cm}L{10.4cm}@{}}
 \toprule
-Versi & \texttt{v1.0} Final Integrasi H7 (29 November 2026) \\
-Commit \& Tag Rilis & \texttt{main} @ \texttt{05087e8} | tag kanonik \texttt{sprint1-final} @ \texttt{ac136a2} \\
+Versi & \texttt{v1.1} Final Integrasi H7 Lengkap RL+MDE+MLE+CGS (29 November 2026) \\
+Commit \& Tag Rilis & \texttt{main} @ \texttt{f8a5b3c} (\texttt{1678336} MDE-H6-01, \texttt{52a17b5} ALL-H6-01, \texttt{f8a5b3c} MDE-H7-01) | tag \texttt{sprint1-final} @ \texttt{ac136a2} \\
 Dataset & \texttt{dataset\_v1} (tag \texttt{dataset-v1} @ \texttt{27d0b8f}) | \texttt{panel=fceeecbf5e9f...} | \texttt{split\_hash=411aec1a...} \\
 Protokol & \texttt{protocol-v1} @ \texttt{6c2e85e} (\texttt{624758fcd6e825e8...}) + Amandemen \texttt{A1--A4} \\
 Tag Model Beku & \texttt{gate2-freeze} (\texttt{783506f} $\to$ \texttt{b0d0ff9}) | \fpath{frozen/manifest.yaml} (\texttt{3693ab39...}, 50/50 SHA-256) \\
 Holdout Dibuka (1$\times$) & \texttt{2026-11-28T21:13:19+07:00} oleh CGS (\texttt{ba5cb65}) | \fpath{docs/holdout\_seal.md} \\
+QA Angka (\texttt{MDE-H6-01}) & \textbf{LULUS (0 mismatch)} via \fpath{scripts/recompute\_metrics.py} ($8.858$ cek atas $266$ parquet, \fpath{reports/qa/numbers\_check.md}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -71,7 +72,7 @@ Harga eceran cabai merah keriting di $34$ provinsi Indonesia sangat volatil akib
 Tinjauan 11 studi terdekat (\fpath{docs/positioning.md}, \fpath{reports/sprint1/02\_related\_work.md}) terbagi atas empat kelompok: (1) ST-GNN generik dan graf harga pertanian (Graph WaveNet, MTGNN, RCSGNet, MarketDNA, CGNN, Min et al. 2025); (2) graf berarah peka jeda (MillGNN, SAMSGL, CRAFormer); (3) fusi graf statis-dinamis dan ketahanan OOD (DRAN, SDGF, STEVE, DynaSTar); serta (4) jeda cuaca wilayah sumber pada harga komoditas (teh Sri Lanka 2026). Studi ini tidak mengklaim mekanisme graf adaptif, \emph{gating}, maupun regularisasi invarian sebagai kebaruan arsitektur umum.
 
 \section{Data}
-Panel beku \texttt{dataset\_v1} (\fpath{docs/data\_card.md}, \fpath{reports/qa/dataset\_v1.md}) mencakup \texttt{2017-07-03..2026-05-29} ($2.242$ hari kerja PIHPS $\times 34$ provinsi $= 76.228$ baris, $36$ kolom) dengan cakupan target teramati $74.929 / 76.228 = 98{,}30\%$ tanpa imputasi ($34/34$ provinsi lolos $\ge 90\%$ pada 8/8 tahun). Cleaning membuang $790$ titik \emph{spike-and-revert} ($0{,}591\%$); validasi silang SP2KP ($20.638$ baris) menunjukkan korelasi log-harga median $0{,}9351$ (selisih absolut median $7{,}82\%$). Mask perdagangan BPS Poldis 2022 biner memuat $99$ edge ($8{,}82\%$ densitas, Papua \texttt{94} tanpa edge), didampingi prior \texttt{distance} ($170$ edge), \texttt{surplus\_deficit} ($115$ edge), \texttt{none} ($1.122$ edge), dan $45$ matriks perturbasi. Uji reproduksi satu perintah \texttt{MDE-H5-01} (\texttt{6874c0b}) lulus \textbf{REPRODUCED OK} ($4/4$ \texttt{content\_hash} bit-exact identik pada clone bersih CGS, 52 test PASS). Data mentah PIHPS tidak diredistribusi di repositori maupun \fpath{release/}.
+Bagian data diintegrasikan dari \fpath{reports/sprint1/04\_data.md} (\texttt{MDE-H6-01}/\texttt{ALL-H6-01}, \texttt{52a17b5}) dan \fpath{docs/data\_card.md}. Panel beku \texttt{dataset\_v1} (\fpath{reports/qa/dataset\_v1.md}) mencakup \texttt{2017-07-03..2026-05-29} ($2.242$ hari kerja PIHPS $\times 34$ provinsi $= 76.228$ baris, $36$ kolom) dengan cakupan target teramati $74.929 / 76.228 = 98{,}30\%$ tanpa imputasi ($34/34$ provinsi lolos $\ge 90\%$ pada 8/8 tahun; 5 sel terendah $\ge 93{,}0\%$; heatmap \fpath{reports/qa/coverage\_heatmap.png}). Cleaning membuang $261$ baris rusak dan $790$ titik \emph{spike-and-revert} ($0{,}591\%$, $49$ spike Lebaran dipertahankan); kalender mencakup $3.652$ hari (69 cuti bersama SKB, kecocokan hari kerja $98{,}2\%$); validasi silang SP2KP menunjukkan korelasi log-harga median $0{,}935$. Mask perdagangan BPS Poldis 2022 biner memuat $99$ edge ($8{,}82\%$ densitas, PyMuPDF $195/195$ cocok, bilateral $96/99$, Papua \texttt{94} tanpa edge), didampingi prior \texttt{distance} ($170$ edge), \texttt{surplus\_deficit} ($115$ edge), \texttt{none} ($1.122$ edge; \fpath{reports/figures/graph\_priors.png}), dan $45$ matriks perturbasi. Uji reproduksi \texttt{MDE-H5-01} (\texttt{6874c0b}) lulus \textbf{REPRODUCED OK} ($4/4$ \texttt{content\_hash} bit-exact identik pada clone bersih CGS). QA angka independen \texttt{MDE-H6-01} (\fpath{scripts/recompute\_metrics.py}, \texttt{1678336}) memverifikasi $8.858$ titik uji dari $266$ parquet dengan \textbf{0 selisih tak terjelaskan} (\fpath{reports/qa/numbers\_check.md}), dan paket rilis data turunan \texttt{MDE-H7-01} (\fpath{release/data/}, \texttt{f8a5b3c}, 76 file, \texttt{0} file harga PIHPS) telah disetujui RL.
 
 \section{Iklim dan Regime}
 CHIRPS v3.0 \texttt{final/sat} ($0{,}05^\circ$, $3.438$ hari) dibobot ke $34$ provinsi memakai bobot luas (2017--2024) dan produksi cabai 2024 ($1{,}469$ juta ton, aturan $y-1$) untuk 2025--2026 ($61.825$ sel nonzero, $42$ kota kecil memakai \emph{fallback} 9 piksel). Karena CHIRPS harian adalah \textbf{disagregasi pentad}, indeks kekeringan/ekstrem dihitung per pentad dengan baseline 2017 ($1.088$ NaN \texttt{rain\_30d\_anom} di awal Januari). Tujuh keluarga \texttt{available\_at} (CHIRPS Opsi B $+2$ hari; RONI $+3$ bulan; PIHPS $+1$ hari kerja) lulus \fpath{tests/test\_no\_leakage.py} (15/15 PASS). Label 5 regime (\texttt{dry} $>$ \texttt{extreme\_wet} $>$ \texttt{el\_nino} $>$ \texttt{la\_nina} $>$ \texttt{normal}) berstatus \textbf{EVAL ONLY}. Pada pembukaan holdout 1$\times$ (\texttt{CGS-H6-01}, \texttt{2026-11-28T21:13:19+07:00}), periode Juni--Oktober 2026 ($5.202$ baris harian, 0 mismatch vs label shared) didominasi \texttt{dry} $57{,}6\%$ ($2.995$ hari), \texttt{normal} $41{,}8\%$ ($2.176$), \texttt{extreme\_wet} $0{,}6\%$ ($31$ hari; $13$ observasi/horizon = CI lebar), serta \textbf{0 hari \texttt{el\_nino}/\texttt{la\_nina}} karena RONI resmi tetap \texttt{neutral} hingga ASO 2026 (meski \texttt{raw\_phase} MJJ--ASO sudah \texttt{elnino}).
@@ -135,7 +136,7 @@ JANGAN DIKLAIM & Keunggulan statistik mutlak di holdout; ``El Ni\~no holdout''; 
 \end{table}
 
 \section{Rekomendasi Sprint 2}
-Berdasarkan kriteria Gate~3 (\fpath{00\_README.md} \S5), RL merekomendasikan \textbf{Jalur B (Benchmark + Temuan Empiris Terkontrol) dengan backlog penguatan metode terarah}: (P1) perpanjang baseline CHIRPS 2008--2017 (\texttt{dataset\_v1.1}, hapus 1.088 NaN \texttt{rain\_30d\_anom}); (P2) latih 30--50 epoch + 10 seed + audit fitur kalender + \emph{warmup} \texttt{module4}; (P3) perluasan komoditas pembanding (bawang merah, cabai rawit, beras) dan holdout episode El Ni\~no terkonfirmasi untuk kuasa uji DM; (P4) diagnostik \texttt{module23} dan pembanding \texttt{TFT/TCN}, \texttt{DRAN/SDGF}, \texttt{STEVE}; (P5) uji perturbasi penuh 5 seed memakai paket resmi \texttt{MDE-H4-02}; (P6) uji sensitivitas flag cleaning dan CHIRPS \texttt{prelim/sat}; serta (P7) finalisasi sign-off \texttt{MDE-H6-01} dan penutupan \texttt{TODO.md} (\texttt{T01--T10}) pada manuskrip pracetak Zenodo.
+Berdasarkan kriteria Gate~3 (\fpath{00\_README.md} \S5), RL merekomendasikan \textbf{Jalur B (Benchmark + Temuan Empiris Terkontrol) dengan backlog penguatan metode terarah}: (P1) perpanjang baseline CHIRPS 2008--2017 (\texttt{dataset\_v1.1}, hapus 1.088 NaN \texttt{rain\_30d\_anom}); (P2) latih 30--50 epoch + 10 seed + audit fitur kalender + \emph{warmup} \texttt{module4}; (P3) perluasan komoditas pembanding (bawang merah, cabai rawit, beras) dan holdout episode El Ni\~no terkonfirmasi untuk kuasa uji DM; (P4) diagnostik \texttt{module23} dan pembanding \texttt{TFT/TCN}, \texttt{DRAN/SDGF}, \texttt{STEVE}; (P5) uji perturbasi penuh 5 seed memakai paket resmi \texttt{MDE-H4-02}; (P6) uji sensitivitas flag cleaning dan CHIRPS \texttt{prelim/sat}; serta (P7) penutupan \texttt{TODO.md} (\texttt{T01--T10}) pada manuskrip pracetak Zenodo berbasis angka terverifikasi \fpath{numbers\_check.md}.
 
 \appendix
 \section{Lampiran: Peta Angka ke \texttt{run\_id}}
@@ -172,8 +173,8 @@ Artefak & Path / Hash / Status QA \\
 Dataset v1 & \fpath{data/processed/dataset\_v1/} | \texttt{panel=fceeecbf5e9f...} | QA MDE+CGS LULUS (\texttt{6874c0b} REPRODUCED OK) \\
 Protokol v1 & \fpath{docs/eval\_protocol\_v1.md} | SHA-256 \texttt{624758fcd6e825e8...} | Audit RL 10/10 LULUS \\
 Manifest beku & \fpath{frozen/manifest.yaml} | SHA-256 \texttt{3693ab39a37043e5...} | 50/50 \texttt{ckpt.pt} cocok \\
-Prediksi holdout & \fpath{reports/holdout/predictions/} (\texttt{ba5cb65}) | QA CGS LULUS; cross-check otomatis \fpath{numbers\_for\_mde.csv} 10/10 model 0 mismatch ($<10^{-6}$); sign-off formal \texttt{MDE-H6-01} oleh MDE (\texttt{@dio}) menunggu konfirmasi pra-Gate~3 \\
-Paket rilis & \fpath{release/code/} (\texttt{sprint1-final}, \texttt{SHA256SUMS 80daf148...}) \& \fpath{release/climate/} (\texttt{4352c0e1...}), 0 data PIHPS mentah \\
+Prediksi holdout & \fpath{reports/holdout/predictions/} (\texttt{ba5cb65}) | QA CGS LULUS; QA independen \texttt{MDE-H6-01} (\fpath{scripts/recompute\_metrics.py}, \fpath{reports/qa/numbers\_check.md}, \texttt{1678336}) LULUS ($8.858$ cek atas $266$ parquet: $8.341$ OK $\le 10^{-6}$, $320$ pembulatan, $195$ float32 Modul~4, $2$ gitignored terverifikasi \emph{bottom-up}, \textbf{0 mismatch}) \\
+Paket rilis & \fpath{release/code/} (\texttt{sprint1-final}, \texttt{80daf148...}), \fpath{release/climate/} (\texttt{4352c0e1...}), dan \fpath{release/data/} (\texttt{MDE-H7-01}, \texttt{f8a5b3c}, 76 file, \texttt{SHA256SUMS 1e0e50e6...}, 0 data PIHPS mentah, disetujui RL) \\
 \bottomrule
 \end{tabular}
 \end{table}
