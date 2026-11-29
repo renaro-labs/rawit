@@ -1,0 +1,35 @@
+prov_code,prov_name,include,years_ok,contract_node_idx,iso_code,panel_dev_node_id,pihps_name,sp2kp_name,bps_poldis_name
+11,Aceh,True,8,0,ID-AC,0,Aceh,Aceh,Aceh
+12,Sumatera Utara,True,8,1,ID-SU,1,Sumatera Utara,Sumatera Utara,Sumatera Utara
+13,Sumatera Barat,True,8,2,ID-SB,2,Sumatera Barat,Sumatera Barat,Sumatera Barat
+14,Riau,True,8,3,ID-RI,3,Riau,Riau,Riau
+15,Jambi,True,8,4,ID-JA,5,Jambi,Jambi,Jambi
+16,Sumatera Selatan,True,8,5,ID-SS,7,Sumatera Selatan,Sumatera Selatan,Sumatera Selatan
+17,Bengkulu,True,8,6,ID-BE,6,Bengkulu,Bengkulu,Bengkulu
+18,Lampung,True,8,7,ID-LA,9,Lampung,Lampung,Lampung
+19,Kepulauan Bangka Belitung,True,8,8,ID-BB,8,Kepulauan Bangka Belitung,Kepulauan Bangka Belitung,Kepulauan Bangka Belitung
+21,Kepulauan Riau,True,8,9,ID-KR,4,Kepulauan Riau,Kepulauan Riau,Kepulauan Riau
+31,DKI Jakarta,True,8,10,ID-JK,12,DKI Jakarta,DKI Jakarta,DKI Jakarta
+32,Jawa Barat,True,8,11,ID-JB,11,Jawa Barat,Jawa Barat,Jawa Barat
+33,Jawa Tengah,True,8,12,ID-JT,13,Jawa Tengah,Jawa Tengah,Jawa Tengah
+34,DI Yogyakarta,True,8,13,ID-YO,14,DI Yogyakarta,Daerah Istimewa Yogyakarta,DI Yogyakarta
+35,Jawa Timur,True,8,14,ID-JI,15,Jawa Timur,Jawa Timur,Jawa Timur
+36,Banten,True,8,15,ID-BT,10,Banten,Banten,Banten
+51,Bali,True,8,16,ID-BA,16,Bali,Bali,Bali
+52,Nusa Tenggara Barat,True,8,17,ID-NB,17,Nusa Tenggara Barat,Nusa Tenggara Barat,Nusa Tenggara Barat
+53,Nusa Tenggara Timur,True,8,18,ID-NT,18,Nusa Tenggara Timur,Nusa Tenggara Timur,Nusa Tenggara Timur
+61,Kalimantan Barat,True,8,19,ID-KB,19,Kalimantan Barat,Kalimantan Barat,Kalimantan Barat
+62,Kalimantan Tengah,True,8,20,ID-KT,21,Kalimantan Tengah,Kalimantan Tengah,Kalimantan Tengah
+63,Kalimantan Selatan,True,8,21,ID-KS,20,Kalimantan Selatan,Kalimantan Selatan,Kalimantan Selatan
+64,Kalimantan Timur,True,8,22,ID-KI,22,Kalimantan Timur,Kalimantan Timur,Kalimantan Timur
+65,Kalimantan Utara,True,8,23,ID-KU,23,Kalimantan Utara,Kalimantan Utara,Kalimantan Utara
+71,Sulawesi Utara,True,8,24,ID-SA,28,Sulawesi Utara,Sulawesi Utara,Sulawesi Utara
+72,Sulawesi Tengah,True,8,25,ID-ST,27,Sulawesi Tengah,Sulawesi Tengah,Sulawesi Tengah
+73,Sulawesi Selatan,True,8,26,ID-SN,25,Sulawesi Selatan,Sulawesi Selatan,Sulawesi Selatan
+74,Sulawesi Tenggara,True,8,27,ID-SG,26,Sulawesi Tenggara,Sulawesi Tenggara,Sulawesi Tenggara
+75,Gorontalo,True,8,28,ID-GO,24,Gorontalo,Gorontalo,Gorontalo
+76,Sulawesi Barat,True,8,29,ID-SR,29,Sulawesi Barat,Sulawesi Barat,Sulawesi Barat
+81,Maluku,True,8,30,ID-MA,30,Maluku,Maluku,Maluku
+82,Maluku Utara,True,8,31,ID-MU,31,Maluku Utara,Maluku Utara,Maluku Utara
+91,Papua Barat,True,8,32,ID-PB,33,Papua Barat,Papua Barat|Papua Barat Daya,Papua Barat
+94,Papua,True,8,33,ID-PA,32,Papua,Papua|Papua Pegunungan|Papua Selatan|Papua Tengah,Papua

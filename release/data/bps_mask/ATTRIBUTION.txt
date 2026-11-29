@@ -1,0 +1,3 @@
+Sumber: Badan Pusat Statistik (BPS), Distribusi Perdagangan Komoditas Cabai Merah di Indonesia 2022 (Katalog 8201019, rilis 24 Oktober 2022).
+Konvensi: bps_mask.npy (34x34 uint8, diagonal 0), A[i, j] = 1 bila provinsi asal j tercatat memasok tujuan i (j -> i).
+Batas penggunaan: mask biner saja (99 edge berarah, densitas 8,82%), BUKAN bobot/tonase arus pasokan.
