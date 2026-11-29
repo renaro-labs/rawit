@@ -1,0 +1,184 @@
+% =============================================================================
+%  RL-H7-01 | Integrasi Laporan Final Sprint 1 — TERISI PENUH (29 Nov 2026)
+% -----------------------------------------------------------------------------
+%  Role    : RL — Research Lead (Muhammad Alim Mustofa, @alim)
+%  Sprint  : H7 | SEKUENSIAL
+%  Ticket  : RL-H7-01                          Status: FINAL v1.0 (29 Nov 2026)
+%  Target  : reports/sprint1/sprint1_report.tex (sinkron dengan sprint1_report.md)
+%  Input   : 01_pendahuluan, 02_related_work, 03_metode (RL),
+%            docs/data_card.md (MDE), 05_iklim_dan_regime (CGS),
+%            06_eksperimen_dan_hasil + reports/holdout/ (MLE & CGS)
+%  Output  : Laporan Sprint 1 lengkap + lampiran run_id + batas klaim mutakhir
+%  Handoff : ALL-H7-01 (Gate 3)
+%  DoD     : [x] setiap angka punya rujukan run_id (lampiran A)
+%            [x] hasil negatif ditulis eksplisit (§7.7)
+%            [x] batas klaim diperbarui berdasarkan hasil holdout (§8)
+%            [ ] tanda tangan formal MDE-H6-01 (cross-check otomatis 10/10 PASS;
+%                sign-off MDE dicatat transparan di Lampiran B)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\input{00_preamble}
+
+\title{\jobid{RL-H7-01} | Laporan Final Sprint 1\\
+\large Climate-Conditioned Dynamic Graph Learning for\\
+Food Price Forecasting Under Extreme Weather and Climate Regime Shifts}
+\author{RENARO Lab, Indonesia \\
+\small Muhammad Alim Mustofa (RL) $\cdot$ Dio Ramadhany (MDE) $\cdot$ Agus Prasetya (MLE) $\cdot$ Muhammad Fariq Faqih (CGS)}
+\date{29 November 2026 \quad | \quad \textcolor{blue!70!black}{FINAL v1.0 — INPUT GATE 3}}
+
+\begin{document}
+\maketitle
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}L{3.8cm}L{10.4cm}@{}}
+\toprule
+Versi & \texttt{v1.0} Final Integrasi H7 (29 November 2026) \\
+Commit \& Tag Rilis & \texttt{main} @ \texttt{05087e8} | tag kanonik \texttt{sprint1-final} @ \texttt{ac136a2} \\
+Dataset & \texttt{dataset\_v1} (tag \texttt{dataset-v1} @ \texttt{27d0b8f}) | \texttt{panel=fceeecbf5e9f...} | \texttt{split\_hash=411aec1a...} \\
+Protokol & \texttt{protocol-v1} @ \texttt{6c2e85e} (\texttt{624758fcd6e825e8...}) + Amandemen \texttt{A1--A4} \\
+Tag Model Beku & \texttt{gate2-freeze} (\texttt{783506f} $\to$ \texttt{b0d0ff9}) | \fpath{frozen/manifest.yaml} (\texttt{3693ab39...}, 50/50 SHA-256) \\
+Holdout Dibuka (1$\times$) & \texttt{2026-11-28T21:13:19+07:00} oleh CGS (\texttt{ba5cb65}) | \fpath{docs/holdout\_seal.md} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{1. Ringkasan Eksekutif}
+Sprint 1 telah menyelesaikan kerangka benchmark \emph{availability-safe} harga cabai merah keriting antarprovinsi di Indonesia ($34$ provinsi, \texttt{2017-07..2026-10}, $458$ run di \fpath{experiments/registry.csv}, $51$ run canonical RQ0, dan $50$ prediksi holdout beku). Segel holdout 2026 (\texttt{2026-06-01..2026-10-31}, didominasi $57{,}6\%$ rezim kering tanpa episode El Ni\~no resmi) dibuka tepat satu kali pasca-Gate~2.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}L{1.1cm}L{8.3cm}L{4.8cm}@{}}
+\toprule
+RQ & Jawaban 1 Kalimat & Bukti Utama \& \texttt{run\_id} \\
+\midrule
+RQ0 & Fitur iklim asal berbobot BPS (\texttt{c}) mengungguli iklim lokal (\texttt{b}) secara signifikan pada \texttt{all}, \texttt{dry}, \texttt{el\_nino}, dan \texttt{normal}, namun tidak pada \texttt{la\_nina}/\texttt{extreme\_wet} dan tidak lolos ambang 5a $\ge 3\%$ pada canonical. & Canonical \texttt{ac136a2} (51 run): $h=10$ \texttt{all} $p=0{,}0051$, \texttt{dry} $p=0{,}0046$, \texttt{el\_nino} $p=0{,}0271$; arsip Gate~1 \texttt{20261125-1200\_lgbm\_*}. \\
+RQ1 & Pada holdout 2026 dominan kering, \texttt{module1} meraih MAE terendah di semua horizon ($h=10$: Rp7.452,6 $\pm$ 211,4/kg, $-15{,}3\%$ vs \texttt{lgbm\_c}), tetapi baru berupa arah positif yang belum signifikan secara DM (median $p=0{,}0744$, 0/5 seed $<0{,}05$) serta kalah di validasi O1--O3. & \texttt{g2\_module1\_HOLDOUT\_s0..4} vs \texttt{g2\_lgbm\_c\_HOLDOUT\_s0..4}; sintetis \texttt{MAE lag=0,526}, \texttt{Spearman dry=0,636}. \\
+RQ2 & \texttt{module1} mencapai \emph{Worst-Regime MAE} non-naif terendah (Rp8.065,5 vs \texttt{lgbm\_c} Rp9.973,4), namun \texttt{module23} tertinggal di holdout (Rp8.064,7 $\pm$ 467,2), varians seed neural lebih besar dari \texttt{lgbm\_c}, dan kontras El Ni\~no holdout kosong (RONI resmi netral). & \texttt{g2\_\{module1,module23,lgbm\_c\}\_HOLDOUT\_s0..4}; ablasi 75 run \texttt{ablation\_*} (\texttt{no\_gate} $+6{,}71\%$, \texttt{no\_calendar} $-5{,}35\%$). \\
+RQ3 & \texttt{module1} lebih tahan dari \texttt{gwn} terhadap perturbasi prior BPS $p=50\%$ dan \emph{joint shift} pada O3 (\texttt{rewire p50} $+1{,}06\%$ vs \texttt{gwn drop} $+2{,}29\%$), dan ekstensi \texttt{module4} memangkas degradasi \texttt{rewire p50} $68\%$ terhadap \texttt{module23} dengan sedikit kenaikan galat uji bersih. & \texttt{h4\_module1\_O3\_bps\_s0..4}, \texttt{robustness\_\{module1,gwn\}\_*\_s0..2} (42 run), \texttt{h5\_module4\_O1..O3\_s0..4} (15 run). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Keputusan Gate 1 \& Gate 2:} Gate 1 (\fpath{docs/decisions/GATE1.md}) \textbf{GO penuh} melalui kriteria 5b (tetap sah pada canonical 29 Nov 2026 meski 5a tidak lulus). Gate 2 (\fpath{docs/decisions/GATE2.md}) \textbf{GO --- tag \texttt{gate2-freeze}} (\texttt{b0d0ff9}, 200 run \texttt{g2\_*}, 50/50 SHA-256, audit protokol 10/10 LULUS, \texttt{best\_baseline\_on\_validation = lgbm\_c}, \texttt{module1\_none} dan \texttt{module4} dikeluarkan dari holdout). \textbf{Rekomendasi Gate 3:} \textbf{Jalur B (Benchmark + Bukti Empiris Terkontrol)} dengan backlog penguatan metode terarah di Sprint~2.
+
+\section{Pendahuluan}
+Harga eceran cabai merah keriting di $34$ provinsi Indonesia sangat volatil akibat konsentrasi sentra produksi dan transmisi harga berjeda lintas provinsi yang rentan berubah saat kekeringan, hujan ekstrem, dan transisi ENSO. Studi mutakhir graf harga pertanian (RCSGNet~\cite{rcsgnet}, MarketDNA~\cite{marketdna}) menyimpulkan rezim secara laten dari harga semata tanpa iklim maupun jeda per edge, sedangkan model graf berjeda (MillGNN~\cite{millgnn}, SAMSGL~\cite{samsgl}) tidak mengondisikan jeda pada iklim fisik wilayah asal. Kontribusi Sprint~1 disusun berurutan (seluruhnya berkualifikasi \emph{sepengetahuan kami}): (1) benchmark \emph{availability-safe} terstratifikasi 5 rezim iklim dan uji perturbasi prior BPS $10\%$--$50\%$; (2) bukti empiris terkontrol lintas validasi, sintetis, robustness, dan holdout 2026 termasuk hasil negatif; dan (3) formulasi \emph{climate-conditioned directed lag graph} (\texttt{n\_lags=6} data riil [A1], $L=8$ sintetis, plus slot \texttt{null}). Seluruh bobot perhatian $A^{(\ell)}_{ij,t}$ adalah \textbf{dependensi prediktif berarah terkondisi iklim}, bukan identifikasi kausal maupun estimasi tonase arus pasokan fisik.
+
+\section{Related Work}
+Tinjauan 11 studi terdekat (\fpath{docs/positioning.md}, \fpath{reports/sprint1/02\_related\_work.md}) terbagi atas empat kelompok: (1) ST-GNN generik dan graf harga pertanian (Graph WaveNet, MTGNN, RCSGNet, MarketDNA, CGNN, Min et al. 2025); (2) graf berarah peka jeda (MillGNN, SAMSGL, CRAFormer); (3) fusi graf statis-dinamis dan ketahanan OOD (DRAN, SDGF, STEVE, DynaSTar); serta (4) jeda cuaca wilayah sumber pada harga komoditas (teh Sri Lanka 2026). Studi ini tidak mengklaim mekanisme graf adaptif, \emph{gating}, maupun regularisasi invarian sebagai kebaruan arsitektur umum.
+
+\section{Data}
+Panel beku \texttt{dataset\_v1} (\fpath{docs/data\_card.md}, \fpath{reports/qa/dataset\_v1.md}) mencakup \texttt{2017-07-03..2026-05-29} ($2.242$ hari kerja PIHPS $\times 34$ provinsi $= 76.228$ baris, $36$ kolom) dengan cakupan target teramati $74.929 / 76.228 = 98{,}30\%$ tanpa imputasi ($34/34$ provinsi lolos $\ge 90\%$ pada 8/8 tahun). Cleaning membuang $790$ titik \emph{spike-and-revert} ($0{,}591\%$); validasi silang SP2KP ($20.638$ baris) menunjukkan korelasi log-harga median $0{,}9351$ (selisih absolut median $7{,}82\%$). Mask perdagangan BPS Poldis 2022 biner memuat $99$ edge ($8{,}82\%$ densitas, Papua \texttt{94} tanpa edge), didampingi prior \texttt{distance} ($170$ edge), \texttt{surplus\_deficit} ($115$ edge), \texttt{none} ($1.122$ edge), dan $45$ matriks perturbasi. Uji reproduksi satu perintah \texttt{MDE-H5-01} (\texttt{6874c0b}) lulus \textbf{REPRODUCED OK} ($4/4$ \texttt{content\_hash} bit-exact identik pada clone bersih CGS, 52 test PASS). Data mentah PIHPS tidak diredistribusi di repositori maupun \fpath{release/}.
+
+\section{Iklim dan Regime}
+CHIRPS v3.0 \texttt{final/sat} ($0{,}05^\circ$, $3.438$ hari) dibobot ke $34$ provinsi memakai bobot luas (2017--2024) dan produksi cabai 2024 ($1{,}469$ juta ton, aturan $y-1$) untuk 2025--2026 ($61.825$ sel nonzero, $42$ kota kecil memakai \emph{fallback} 9 piksel). Karena CHIRPS harian adalah \textbf{disagregasi pentad}, indeks kekeringan/ekstrem dihitung per pentad dengan baseline 2017 ($1.088$ NaN \texttt{rain\_30d\_anom} di awal Januari). Tujuh keluarga \texttt{available\_at} (CHIRPS Opsi B $+2$ hari; RONI $+3$ bulan; PIHPS $+1$ hari kerja) lulus \fpath{tests/test\_no\_leakage.py} (15/15 PASS). Label 5 regime (\texttt{dry} $>$ \texttt{extreme\_wet} $>$ \texttt{el\_nino} $>$ \texttt{la\_nina} $>$ \texttt{normal}) berstatus \textbf{EVAL ONLY}. Pada pembukaan holdout 1$\times$ (\texttt{CGS-H6-01}, \texttt{2026-11-28T21:13:19+07:00}), periode Juni--Oktober 2026 ($5.202$ baris harian, 0 mismatch vs label shared) didominasi \texttt{dry} $57{,}6\%$ ($2.995$ hari), \texttt{normal} $41{,}8\%$ ($2.176$), \texttt{extreme\_wet} $0{,}6\%$ ($31$ hari; $13$ observasi/horizon = CI lebar), serta \textbf{0 hari \texttt{el\_nino}/\texttt{la\_nina}} karena RONI resmi tetap \texttt{neutral} hingga ASO 2026 (meski \texttt{raw\_phase} MJJ--ASO sudah \texttt{elnino}).
+
+\section{Metode}
+Seluruh model graf neural memakai encoder GRU bersama ($d_h=64$, $W=60$, $h\in\{5,10,20\}$, utama $h=10$, pelatihan log-MAE dan evaluasi Rp/kg). Modul~1 (\fpath{src/renaro/models/module1.py}) mengondisikan bobot perhatian berarah dan distribusi jeda $A^{(\ell)}_{ij,t}$ pada iklim asal $c_{j,\le t}$ dengan \texttt{n\_lags = 6} untuk seluruh model data riil (\textbf{Amandemen A1}) dan $L=8$ khusus generator sintetis, ditambah slot \texttt{null}. Modul~2--3 (\fpath{module23.py}) menggabungkan cabang adaptif dan graf statis melalui \emph{reliability gate} \emph{as-of} $\le t$. Modul~4 (\fpath{module4.py}, \texttt{MLE-H5-04}) menambahkan penalti perturbasi graf ($\lambda_{\text{pert}}=0{,}15$), varians risiko kausal V-REx atas 3 kuantil \texttt{rain\_30d\_anom} asal ($\lambda_{\text{vrex}}=5{,}0$, 0 akses \texttt{regime\_labels.csv}), dan prior lunak ($\lambda_{\text{prior}}=0{,}05$); dieksekusi pada O1--O3 (15 run + 47 mask O3) dan dikeluarkan dari holdout Sprint~1. Seluruh 10 model beku Gate~2 memakai \texttt{epochs=10, patience=10} seragam bagi 6 model neural (\textbf{Amandemen A4}); keempat amandemen (\texttt{A1--A4}) dicatat sebelum holdout dibuka.
+
+\section{Eksperimen dan Hasil}
+
+\subsection{RQ0 (Gate 1) dan Validasi O1--O3 (200 Run \texttt{g2\_*})}
+Pada regenerasi canonical RQ0 29 Nov 2026 (\texttt{ac136a2}, 51 run, $h=10$), varian \texttt{c} (Rp6.857,20) mengalahkan \texttt{b} (Rp6.976,50, $+1{,}71\%$) secara signifikan pada \texttt{all} ($p=0{,}0051$), \texttt{dry} ($p=0{,}0046$), \texttt{el\_nino} ($p=0{,}0271$), dan \texttt{normal} ($p=0{,}0182$), namun tidak pada \texttt{la\_nina} ($p=0{,}473$) atau \texttt{extreme\_wet} ($p=0{,}677$); Gate~1 tetap GO via kriteria 5b, tetapi kriteria 5a tidak lulus (hanya 1/3 origin). Pada validasi Gate~2 (\texttt{g2\_*\_O1..O3\_s0..4}), \texttt{lgbm\_c} meraih MAE 3-origin terendah (Rp5.481,20, CV $1{,}12\%$) dan ditetapkan sebagai \texttt{best\_baseline\_on\_validation} sebelum holdout dibuka, diikuti \texttt{lgbm\_a} (Rp5.543,16), \texttt{latent\_regime} (Rp5.947,77), \texttt{lag\_graph} (Rp5.994,99), \texttt{module23} (Rp6.221,48), dan \texttt{module1} (Rp6.249,01).
+
+\subsection{Uji Sintetis, Ablasi, Robustness (\texttt{CGS-H5-01}), dan Ekstensi Modul 4}
+\begin{itemize}
+  \item \textbf{Sintetis (\texttt{MLE-H3-01}/\texttt{RL-H5-01})}: Modul~1 lulus agregat (\texttt{MAE lag=0,526}, \texttt{Spearman=0,745}, \texttt{AUROC=1,000}, $\Delta\ell=+0{,}813$ vs kontrol $|\Delta\ell|=0{,}026$), tetapi \texttt{Spearman dry-only = 0,636} di bawah ambang $0{,}70$.
+  \item \textbf{Ablasi (\texttt{MLE-H5-02}, 75 run 1-epoch, fix \texttt{21a2367})}: \texttt{full} Rp8.168,40; \texttt{no\_gate} $+6{,}71\%$; \texttt{no\_lag} $+4{,}81\%$; \texttt{no\_climate} $+1{,}18\%$; \textbf{hasil negatif}: \texttt{no\_calendar} $-5{,}35\%$ (Rp7.731,32).
+  \item \textbf{Robustness (\texttt{CGS-H5-01}, O3)}: Inferensi \texttt{module1} clean Rp7.819,27 $\to$ $p=50\%$ Rp7.852,12 ($\Delta+32{,}85$). Pada 42 run retrain, \texttt{module1} (\texttt{rewire p50} $+1{,}06\%$, \texttt{drop p50} $+0{,}30\%$, \emph{joint shift} maks $+2{,}19\%$) lebih tahan daripada \texttt{gwn} (\texttt{drop p50} $+2{,}29\%$, \emph{joint shift} maks $+5{,}22\%$).
+  \item \textbf{Ekstensi Modul 4 (\texttt{MLE-H5-04}, \texttt{886f635})}: Pada 47 mask uji O3, \texttt{module4} memotong degradasi \texttt{rewire p50} sebesar $68\%$ ($+54{,}22$ vs \texttt{module23} $+167{,}11$; rata-rata $|\Delta|$ turun $10{,}9\%$ dari $101{,}08$ ke $90{,}10$), tetapi uji bersih O1--O3 lebih tinggi (Rp7.480,99 vs Rp7.285,14) akibat 2 seed O2 berhenti di epoch~1.
+\end{itemize}
+
+\subsection{Evaluasi Holdout 2026 (\texttt{CGS-H6-01} \& \texttt{MLE-H6-01})}
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{2.3cm}R{1.3cm}R{2.0cm}R{1.3cm}R{1.1cm}R{1.4cm}R{1.4cm}R{1.2cm}@{}}
+\toprule
+Model & Val O1--O3 & Holdout MAE $\pm$ SD & RMSE & sMAPE & Worst ($n\!\ge\!200$) & $\Delta$ dry$-$norm & DM $p$ (sig) \\
+\midrule
+\textbf{\texttt{module1}} & 6.249,0 & \textbf{7.452,6 $\pm$ 211,4} & \textbf{10.518,2} & \textbf{12,66\%} & \textbf{8.065,5} & +1.495,8 & \textbf{0,0744} (0/5) \\
+\texttt{module23} & 6.221,5 & 8.064,7 $\pm$ 467,2 & 11.703,2 & 13,43\% & 8.843,0 & +1.924,5 & 0,1595 (0/5) \\
+\texttt{naive\_last} & 6.169,3 & 8.198,4 $\pm$ 0,0 & 11.146,9 & 14,27\% & 8.358,4 & +397,2 & 0,2215 (0/5) \\
+\texttt{lag\_graph} & 5.995,0 & 8.592,5 $\pm$ 332,2 & 11.816,7 & 14,71\% & 9.206,5 & +1.506,1 & 0,3737 (0/5) \\
+\texttt{lgbm\_a} & 5.543,2 & 8.767,9 $\pm$ 39,0 & 12.487,9 & 14,76\% & 9.871,5 & +2.724,1 & 0,4426 (0/5) \\
+\texttt{lgbm\_c} (base) & \textbf{5.481,2} & 8.800,5 $\pm$ 71,9 & 12.614,2 & 14,91\% & 9.973,4 & +2.885,2 & --- \\
+\texttt{gwn} & 6.532,2 & 8.870,0 $\pm$ 978,6 & 12.620,6 & 14,77\% & 9.879,8 & +2.489,9 & 0,2272 (0/5) \\
+\texttt{latent\_regime} & 5.947,8 & 9.142,8 $\pm$ 406,5 & 12.541,8 & 15,61\% & 9.962,0 & +2.015,3 & 0,7523 (0/5) \\
+\texttt{mtgnn} & 6.433,2 & 9.512,2 $\pm$ 1.417,7 & 13.474,8 & 15,87\% & 10.673,0 & +2.857,0 & 0,7092 (0/5) \\
+\texttt{seasonal\_naive} & 22.033,2 & 13.957,2 $\pm$ 0,0 & 21.152,5 & 23,70\% & 16.516,4 & +6.324,0 & 1,0000 (0/5) \\
+\bottomrule
+\end{tabular}
+\caption{Ringkasan holdout 2026 ($h=10$, Rp/kg, mean $\pm$ sd 5 seed, \texttt{g2\_*\_HOLDOUT\_s0..4}). \texttt{seasonal\_naive} memiliki 75 NaN/file (coverage 99,21\%). Multi-horizon \texttt{module1} vs \texttt{lgbm\_c}: $h=5$ Rp4.903,1 vs 5.093,1 ($-3{,}7\%$); $h=10$ $-15{,}3\%$; $h=20$ Rp10.858,5 vs 14.161,0 ($-23{,}3\%$).}
+\end{table}
+
+\noindent\textbf{Hasil Negatif Eksplisit:} (1) DM holdout tidak signifikan (0/5 seed $<0{,}05$, median $p=0{,}0744$); (2) \texttt{module1}/\texttt{module23} kalah dari \texttt{lgbm\_c} pada validasi O1--O3; (3) \texttt{module23} kalah Rp612/kg dari \texttt{module1} di holdout; (4) tidak ada episode resmi \texttt{el\_nino} pada holdout dan \texttt{extreme\_wet} hanya $n=13$; (5) \texttt{no\_calendar} menurunkan MAE ablasi $-5{,}35\%$; (6) sintetis \texttt{dry-only Spearman} $0{,}636 < 0{,}70$; (7) RQ0 canonical tidak lolos 5a; (8) varians seed neural lebih tinggi dari \texttt{lgbm\_c} dan \texttt{seasonal\_naive} punya 75 NaN/file; (9) \texttt{module4} kalah di uji bersih O1--O3.
+
+\section{Batas Klaim (Diperbarui Pasca-Holdout)}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}L{2.1cm}L{7.5cm}L{4.4cm}@{}}
+\toprule
+Kategori & Klaim & Status Bukti Sprint 1 \\
+\midrule
+AMAN & Benchmark \emph{availability-safe} 34 provinsi, holdout 1$\times$, 5 rezim, perturbasi 10--50\%; formulasi lag graph terkondisi iklim asal (\texttt{n\_lags=6} riil [A1]); sinyal iklim asal spesifik-rezim \& pembalikan peringkat validasi--holdout. & \textbf{Terbukti penuh} (\texttt{dataset-v1}, \texttt{gate2-freeze}, \texttt{ba5cb65}, \texttt{ac136a2}) \\
+BERISIKO & Keunggulan \texttt{module1} pada holdout kering ($-15{,}3\%$ $h=10$, $-23{,}3\%$ $h=20$, \emph{Worst-Regime} 8.065,5); pemulihan sintetis \& robustness O3 vs GWN. & \textbf{Arah positif / parsial} (DM $p=0{,}0744$; kalah validasi O1--O3; \texttt{dry} sintetis $0{,}636$) \\
+BERISIKO (Negatif) & Keunggulan \emph{reliability gate} (\texttt{module23}) di holdout; keunggulan \texttt{module4} pada uji bersih. & \textbf{Tidak didukung di Sprint~1} \\
+JANGAN DIKLAIM & Keunggulan statistik mutlak di holdout; ``El Ni\~no holdout''; klaim \texttt{extreme\_wet} ($n=13$); graf adaptif/gating/invariance sebagai novelty umum; ``pertama memakai iklim di GNN pertanian''; bobot edge = kausalitas atau arus pasokan fisik. & \textbf{Tetap dilarang mutlak} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Rekomendasi Sprint 2}
+Berdasarkan kriteria Gate~3 (\fpath{00\_README.md} \S5), RL merekomendasikan \textbf{Jalur B (Benchmark + Temuan Empiris Terkontrol) dengan backlog penguatan metode terarah}: (P1) perpanjang baseline CHIRPS 2008--2017 (\texttt{dataset\_v1.1}, hapus 1.088 NaN \texttt{rain\_30d\_anom}); (P2) latih 30--50 epoch + 10 seed + audit fitur kalender + \emph{warmup} \texttt{module4}; (P3) perluasan komoditas pembanding (bawang merah, cabai rawit, beras) dan holdout episode El Ni\~no terkonfirmasi untuk kuasa uji DM; (P4) diagnostik \texttt{module23} dan pembanding \texttt{TFT/TCN}, \texttt{DRAN/SDGF}, \texttt{STEVE}; (P5) uji perturbasi penuh 5 seed memakai paket resmi \texttt{MDE-H4-02}; (P6) uji sensitivitas flag cleaning dan CHIRPS \texttt{prelim/sat}; serta (P7) finalisasi sign-off \texttt{MDE-H6-01} dan penutupan \texttt{TODO.md} (\texttt{T01--T10}) pada manuskrip pracetak Zenodo.
+
+\appendix
+\section{Lampiran: Peta Angka ke \texttt{run\_id}}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{4.6cm}L{1.8cm}C{1.1cm}L{3.5cm}@{}}
+\toprule
+Bagian / Tabel & \texttt{run\_id} / Prediksi & Model & Seed & Sumber \\
+\midrule
+\endhead
+\S7.1 RQ0 Canonical & \texttt{run\_rq0.py} @ \texttt{ac136a2} (51 run) & naive, lgbm a/b/c & 0--4 & \fpath{reports/rq0/rq0\_results.csv} \\
+\S7.1 RQ0 Arsip & \texttt{20261125-1200\_lgbm\_*\_O1..O3\_s0..4} & naive, lgbm a/b/c & 0--4 & \fpath{reports/rq0/archive\_2026-11-25/} \\
+\S7.2 Validasi Gate~2 & \texttt{g2\_<10 model>\_\{O1,O2,O3\}\_s0..4} (150) & 10 model beku & 0--4 & \fpath{reports/h5/gate2\_validation\_summary.csv} \\
+\S7.2 Refit HOLDOUT & \texttt{g2\_<10 model>\_HOLDOUT\_s0..4} (50) & 10 model beku & 0--4 & \fpath{frozen/manifest.yaml} \\
+\S7.3 Sintetis & \texttt{module1\_\{default,no\_climate,uncond\}\_s0..4} & module1 & 0--4 & \fpath{reports/synth/recovery\_metrics.csv} \\
+\S7.4 Ablasi & \texttt{ablation\_<5 varian>\_O1..O3\_s0..4} (75) & module23 & 0--4 & \fpath{reports/ablation/ablation\_summary.md} \\
+\S7.5 Robustness & \texttt{h4\_module1\_O3\_bps\_s0..4}; \texttt{robustness\_*\_s0..2} & module1, gwn & 0--4 / 0--2 & \fpath{reports/robustness/robustness\_summary.md} \\
+\S7.5 Modul 4 & \texttt{h5\_module4\_\{O1,O2,O3\}\_s0..4} (15) & module4 & 0--4 & \fpath{reports/module4/module4\_summary.md} \\
+\S7.6 Holdout 2026 & \texttt{preds\_<10 model>\_s0..4.parquet} (50) & 10 model beku & 0--4 & \fpath{reports/holdout/table\_main.md} \\
+\S7.6 Attention Asal & \texttt{g2\_module1\_\{O1,O2,O3\}\_s0..4} (15) & module1 & 0--4 & \fpath{reports/holdout/attention\_origin\_dry\_normal.csv} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Lampiran: Artefak, Hash, dan Status QA (\texttt{MDE-H6-01})}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}L{4.0cm}L{10.0cm}@{}}
+\toprule
+Artefak & Path / Hash / Status QA \\
+\midrule
+Dataset v1 & \fpath{data/processed/dataset\_v1/} | \texttt{panel=fceeecbf5e9f...} | QA MDE+CGS LULUS (\texttt{6874c0b} REPRODUCED OK) \\
+Protokol v1 & \fpath{docs/eval\_protocol\_v1.md} | SHA-256 \texttt{624758fcd6e825e8...} | Audit RL 10/10 LULUS \\
+Manifest beku & \fpath{frozen/manifest.yaml} | SHA-256 \texttt{3693ab39a37043e5...} | 50/50 \texttt{ckpt.pt} cocok \\
+Prediksi holdout & \fpath{reports/holdout/predictions/} (\texttt{ba5cb65}) | QA CGS LULUS; cross-check otomatis \fpath{numbers\_for\_mde.csv} 10/10 model 0 mismatch ($<10^{-6}$); sign-off formal \texttt{MDE-H6-01} oleh MDE (\texttt{@dio}) menunggu konfirmasi pra-Gate~3 \\
+Paket rilis & \fpath{release/code/} (\texttt{sprint1-final}, \texttt{SHA256SUMS 80daf148...}) \& \fpath{release/climate/} (\texttt{4352c0e1...}), 0 data PIHPS mentah \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
