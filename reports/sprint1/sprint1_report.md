@@ -12,7 +12,7 @@
 | **Pembekuan Gate 2 (`gate2-freeze`)** | Tag `gate2-freeze` (`783506f`) -> commit `b0d0ff98e36fdb10d9a9ef05bcf4ab3225cdf439` · `frozen/manifest.yaml` (SHA-256 `3693ab39a37043e5...`, 50/50 `ckpt.pt` terverifikasi, `best_baseline_on_validation = lgbm_c`) |
 | **Pembukaan Holdout 1× (`CGS-H6-01`)** | `2026-11-28T21:13:19+07:00` oleh CGS (`@fariq`), commit `ba5cb65` (`reports/holdout/predictions/`, 50 file × 8.772 baris = 438.600 baris, tanpa run ulang) |
 | **Status QA Angka (`MDE-H6-01`)** | **LULUS (`0` selisih tak terjelaskan)** — `scripts/recompute_metrics.py` (`tol = 1e-6`, `8.858` cek atas `266` parquet: `8.341 OK <= 1e-6`, `320` pembulatan tampilan `<= 0,005`, `195` float32 Modul 4 `rel <= 1e-7`, `2` gitignored terverifikasi *bottom-up* `<= 1e-6`); laporan di `reports/qa/numbers_check.md` & bagian data di `reports/sprint1/04_data.md`. |
-| **Rilis Paket Publik (`H7`)** | `release/code/` (`80daf148...`), `release/climate/` (`4352c0e1...`), dan **`release/data/` (`MDE-H7-01`, `f8a5b3c`, 76 file, `SHA256SUMS 1e0e50e6...`, `0` file harga PIHPS, disetujui RL)**. |
+| **Rilis Paket Publik (`H7`)** | `release/code/` (`80daf148...`), `release/climate/` (`4352c0e1...`), dan **`release/data/` (`MDE-H7-01`, `f8a5b3c`, 76 file, `SHA256SUMS ad21b799...`, `0` file harga PIHPS, disetujui RL)**. |
 
 ---
 
@@ -103,7 +103,7 @@ Seluruh komponen data pasar, kalender, prior perdagangan, dan tata kelola rilis 
 
 - **Reproduksi Lintas Mesin (`MDE-H5-01`)**: Pipeline satu perintah (`scripts/make_dataset.py`) lulus **`REPRODUCED OK`** di dua mesin berbeda: MDE Windows Python 3.14 (`67` test, `4/4` `content_hash` identik), MDE Linux Python 3.10 (`<= 4e-10` numerik saat iklim dihitung ulang), dan **clone bersih CGS** (`6874c0b`, Windows 11 Python 3.15, iklim dihitung ulang dari CHIRPS mentah: **`4/4` `content_hash` bit-exact identik, `52` test lulus**).
 - **QA Angka Independen (`MDE-H6-01`, commit `1678336`)**: Skrip `scripts/recompute_metrics.py` menghitung ulang MAE/RMSE/sMAPE secara independen dari **`266` berkas parquet** (`200` run `g2_*` + `15` run `h5_module4_*` + `50` prediksi holdout `438.600` baris + `1` parquet sintetis `lag_true_vs_hat.parquet`) serta agregasi *bottom-up* `ablation_val.csv` (`825` baris), `robustness_val.csv` (`6.648` baris), `rq0_results.csv` (`867` baris), dan 100% angka tabel laporan (`8.858` titik uji total): **`8.341` `OK <= 1e-6`**, `320` pembulatan tampilan 2 desimal (`<= 0,005`), `195` akumulasi `float32` `run_module4.py` (`rel <= 1,0e-7`), `2` kategori lokal gitignored (`ablation_*`, `robustness_*`) yang 100% agregasi CSV-nya lulus `<= 1e-6`, dan **`0` selisih tak terjelaskan** (`reports/qa/numbers_check.md`).
-- **Paket Rilis Data Turunan (`MDE-H7-01`, commit `f8a5b3c`)**: Paket `release/data/` (`76` berkas, `SHA256SUMS 1e0e50e6...`) menyediakan panduan unduh ulang PIHPS (`python -m renaro.data.pihps` + parameter `GetGridDataKomoditas` + hash verifikasi di `release/data/README.md`), lisensi & sitasi lengkap per sumber (`release/data/SOURCES.md`), serta data turunan non-harga yang disetujui RL (`bps_mask/`, `graph_priors/`, `45/45` `perturbations/` bit-exact, `calendar/`, `ref/`, `schema/`, `coverage/`). Audit bebas data harga PIHPS lulus (`0` file `.parquet`, `0` harga mentah PIHPS/SP2KP, `0` data holdout).
+- **Paket Rilis Data Turunan (`MDE-H7-01`, commit `f8a5b3c`)**: Paket `release/data/` (`76` berkas, `SHA256SUMS ad21b799...`) menyediakan panduan unduh ulang PIHPS (`python -m renaro.data.pihps` + parameter `GetGridDataKomoditas` + hash verifikasi di `release/data/README.md`), lisensi & sitasi lengkap per sumber (`release/data/SOURCES.md`), serta data turunan non-harga yang disetujui RL (`bps_mask/`, `graph_priors/`, `45/45` `perturbations/` bit-exact, `calendar/`, `ref/`, `schema/`, `coverage/`). Audit bebas data harga PIHPS lulus (`0` file `.parquet`, `0` harga mentah PIHPS/SP2KP, `0` data holdout).
 
 ---
 
@@ -380,7 +380,7 @@ Setiap angka empiris pada laporan ini tertaut ke `run_id` resmi di `experiments/
 | **Prediksi & QA Holdout** | `reports/holdout/predictions/` & `reports/holdout/SHA256SUMS` (`ba5cb65`) | `50` parquet (`438.600` baris); `numbers_for_mde.csv` SHA-256 `c6840f4a4cac6118...` |
 | **Paket Rilis Kode** | `release/code/` (tag `sprint1-final` @ `ac136a2`, `05087e8`) | `release/code/SHA256SUMS` SHA-256 `80daf1486d63545d...` (tanpa data PIHPS mentah) |
 | **Paket Rilis Iklim** | `release/climate/` (`6738bd7`) | `release/climate/SHA256SUMS` SHA-256 `4352c0e1578b073f...` (tanpa data PIHPS mentah & holdout) |
-| **Paket Rilis Data Turunan (`MDE-H7-01`)** | `release/data/` (`f8a5b3c`, 76 file, disetujui RL) | `release/data/SHA256SUMS` SHA-256 `1e0e50e63d3a689b...` (`45/45` perturbasi bit-exact, `0` file harga PIHPS) |
+| **Paket Rilis Data Turunan (`MDE-H7-01`)** | `release/data/` (`f8a5b3c`, 76 file, disetujui RL) | `release/data/SHA256SUMS` SHA-256 `ad21b799c64f3333...` (`75/75` `sha256sum -c` OK, `5/5` `meta.json` OK, `45/45` perturbasi bit-exact, `0` file harga PIHPS) |
 
 ### B.2 Status Audit & QA Angka (`MDE-H6-01` & `MDE-H7-01`)
 

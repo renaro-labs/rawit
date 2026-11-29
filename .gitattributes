@@ -3,4 +3,5 @@ data/processed/** -text
 reports/holdout/** -text
 release/climate/** -text
 release/code/** -text
+release/data/** -text
 SHA256SUMS text eol=lf

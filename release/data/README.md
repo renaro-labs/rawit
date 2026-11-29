@@ -15,10 +15,12 @@ Paket ini memuat **panduan mengunduh ulang data PIHPS secara mandiri** serta **d
 |---|---|---|
 | `README.md` | Panduan unduh ulang PIHPS, parameter, dan hash verifikasi | Dokumen proyek Renaro Lab |
 | `SOURCES.md` | Lisensi, atribusi wajib, dan sitasi lengkap per sumber | Dokumen proyek Renaro Lab |
-| `SHA256SUMS` | Checksum SHA-256 seluruh file pada paket `release/data/` | Verifikasi integritas paket |
+| `SHA256SUMS` | Checksum SHA-256 seluruh 75 berkas pada paket `release/data/` (termasuk manifest bersarang `schema/SHA256SUMS`, tidak termasuk `SHA256SUMS` induk) | Verifikasi lintas OS (LF): `cd release/data && sha256sum -c SHA256SUMS` -> `75/75 OK` |
 | `bps_mask/bps_mask.npy` | Matriks biner `34×34` (`uint8`, `A[i,j]=1` untuk `j -> i`, 99 edge) | **Atribusi wajib BPS** (Poldis 2022); lihat `bps_mask/ATTRIBUTION.txt` |
 | `bps_mask/bps_mask.csv`, `bps_mask_entry.csv` | Daftar 99 edge berarah & 195 entri halaman digitasi | Turunan BPS Poldis 2022 (biner, bukan volume) |
-| `graph_priors/{bps,distance,distance_km,surplus_deficit,none}.npy` | 4 varian graph prior + jarak haversine `34×34` | `bps`, `surplus_deficit`, `none` bit-identik `meta.json`; `distance`/`distance_km` identik statistik (`sigma=1337,809 km`, `170` edge) |
+| `graph_priors/{bps,surplus_deficit,none}.npy` | 3 varian prior biner `34×34` (`bps` 99 edge, `surplus_deficit` 115 edge, `none` 1.122 edge) | `3/3` SHA-256 bit-identik dengan `graph_priors/meta.json` (`_sha()`) |
+| `graph_priors/distance.npy` | Prior jarak berarah `34×34` (`float32`, **170 edge**, bobot `exp(-(d/sigma)^2)`, `sigma = 1.337,809 km`, `k = 5` asal terdekat) | SHA-256 cocok `graph_priors/meta.json` (`_sha()`) |
+| `graph_priors/distance_km.npy` | Matriks jarak haversine mentah simetris `34×34` (`float32`, **1.122 edge** off-diagonal, `56,1–4.576,6 km`) | SHA-256 cocok `graph_priors/meta.json` (`_sha()`) |
 | `graph_priors/{meta.json,centroids.csv,surplus_deficit_shares.csv}` | Parameter prior, centroid produksi, dan pangsa surplus-defisit | Turunan BPS + geoBoundaries (CC BY 3.0 IGO) |
 | `perturbations/bps_{drop,add,rewire}_p{10..50}_s{0..2}.npy` | 45 matriks perturbasi resmi (`3 op × 5 p × 3 seed`) | **45/45 SHA-256 identik** `perturbations/index.csv` |
 | `perturbations/{index.csv,manifest.csv}` | Indeks 45 perturbasi (`jaccard_vs_base`, `sha256`) + manifest 47 mask | Deterministik (`np.random.default_rng(seed)`) |
