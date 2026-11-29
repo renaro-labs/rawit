@@ -1,6 +1,7 @@
 # 4. Data
 
-> **Status Dokumen:** Final Sprint 1 (`MDE-H6-01`) · **Tanggal:** 29 November 2026 (`H6/H7`) · **Basis:** `docs/data_card.md` (`MDE-H5-02`, tag `dataset-v1` @ `27d0b8f`, kode build `62557c9`) · **QA:** MDE + CGS (`reports/qa/dataset_v1.md`)
+> **Status Dokumen**: Final Sprint 1 (`ALL-H6-01` / `MDE-H6-01`) · **Peran**: MDE (*Market Data Engineer*, `@dio`) · **Jadwal/Tanggal**: `H6` · Sabtu, 28 November 2026 (integrasi & QA final 29 Nov 2026)
+> **Rujukan**: `docs/data_card.md` (`MDE-H5-02`, tag `dataset-v1` @ `27d0b8f`, kode build `62557c9`), `reports/qa/dataset_v1.md`, `reports/qa/coverage_pihps.md`, `reports/qa/prices_clean.md`, `reports/qa/calendar.md`, `reports/qa/bps_mask.md`, `reports/qa/numbers_check.md`, `scripts/recompute_metrics.py`.
 
 Ringkasan bagian ini merangkum komposisi, cakupan, pembersihan, kalender, prior graf BPS, variasi prior & perturbasi, serta tata kelola ketersediaan (*availability-safe*) pada `dataset_v1`. Spesifikasi penuh kolom per kolom, skrip reproduksi, dan lisensi rinci tersedia pada `docs/data_card.md`.
 
